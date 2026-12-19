@@ -450,7 +450,8 @@ def _add_piping(
         resolved = [
             reference
             for reference in references(question)
-            if root_of(reference) in first or root_of(reference) == "scenario"
+            if reference not in missing
+            and (root_of(reference) in first or root_of(reference) == "scenario")
         ]
         # A deferred root -- `agent`, or another question's answer -- is
         # neither. It renders back as written, which is what this package

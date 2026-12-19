@@ -370,7 +370,7 @@ def test_checking_colliding_surveys_is_fine(tmp_path):
 # for one.
 
 
-def _survey_dict(tmp_path):
+def _survey_dict(tmp_path, question_text="Which?"):
     """A one-question survey, saved as `Survey.to_dict()` writes it."""
     from edsl.questions import QuestionCheckBox
     from edsl.surveys import Survey
@@ -379,7 +379,7 @@ def _survey_dict(tmp_path):
         [
             QuestionCheckBox(
                 question_name="modes",
-                question_text="Which?",
+                question_text=question_text,
                 question_options=["Bus", "None of the above"],
             )
         ]
@@ -395,6 +395,22 @@ SCHEMA = {"questions": {"modes": {"exclusive_options": ["None of the above"]}}}
 def test_a_survey_to_dict_dump_loads_without_a_schema(tmp_path):
     """Its extra keys are about flow, which a preview has no use for."""
     assert main(["check", str(_survey_dict(tmp_path))]) == 0
+
+
+def test_check_reports_missing_scenario_keys_in_qualified_references(capsys, tmp_path):
+    from edsl.scenarios import Scenario, ScenarioList
+
+    survey = _survey_dict(tmp_path, "In {{ scenario.city }}, which {{ scenario.mode }}?")
+    scenarios = tmp_path / "scenarios.json"
+    scenarios.write_text(
+        json.dumps(ScenarioList([Scenario({"city": "Bengaluru"})]).to_dict()),
+        encoding="utf-8",
+    )
+
+    assert main(["check", str(survey), "--scenarios", str(scenarios), "--json"]) == 0
+    entry = json.loads(capsys.readouterr().out)["surveys"][0]["questions"][0]
+    assert entry["pipes"] == ["scenario.city"]
+    assert entry["unresolved"] == ["scenario.mode"]
 
 
 def test_a_schema_of_its_own_reaches_the_render(tmp_path):
