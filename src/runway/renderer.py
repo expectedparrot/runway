@@ -721,11 +721,13 @@ def render_bundle(
             item_names,
         )
         # Grouped on everything the panel would carry, so two scenarios share a
-        # panel only when there is genuinely nothing to tell them apart by.
-        grouped: dict[tuple[str, str | None], list[int]] = {}
+        # panel only when there is genuinely nothing to tell them apart by. That
+        # includes a carousel's parked rows, which are not in the body: a cell
+        # label can differ between scenarios on a row the page doesn't open with.
+        grouped: dict[tuple[str, str | None, tuple[str, ...]], list[int]] = {}
         # The rendering each group was formed from, so the carousel rows parked
         # for a panel come from the same binding as the row on it.
-        formed_by: dict[tuple[str, str | None], list[dict]] = {}
+        formed_by: dict[tuple[str, str | None, tuple[str, ...]], list[dict]] = {}
         for slot, variant in enumerate(variants):
             bound_items = [
                 (variant[position], schema)
@@ -740,14 +742,23 @@ def render_bundle(
                     group_name=page.group,
                 ),
                 None if page.unserved else page_exclusive(bound_items),
+                ()
+                if page.unserved
+                else tuple(
+                    group
+                    for question, _ in bound_items
+                    if (entry := carousel_entry(question, per_question)) is not None
+                    for group in entry["groups"]
+                ),
             )
             grouped.setdefault(key, []).append(scenario_ids[slot])
             formed_by.setdefault(key, [question for question, _ in bound_items])
-        for (body, exclusive), serves in grouped.items():
+        for key, serves in grouped.items():
+            body, exclusive, _ = key
             serving = " ".join(str(one) for one in serves) if bound else None
             # Nothing to park for a page drawing a warning in place of its
             # control: the carousel it would have had is not on the page.
-            for question in [] if page.unserved else formed_by[(body, exclusive)]:
+            for question in [] if page.unserved else formed_by[key]:
                 entry = carousel_entry(question, per_question, serving)
                 if entry is not None:
                     carousels.append(entry)

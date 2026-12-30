@@ -23,7 +23,7 @@ from __future__ import annotations
 import re
 
 import goldens
-from runway import inspection, render_question
+from runway import inspection, render_bundle, render_question
 from runway import renderer as runway_renderer
 from runway.question_types import RENDERERS, matrix
 
@@ -213,6 +213,34 @@ def test_a_parked_carousel_row_carries_its_own_cells():
     assert len(parked) == 1
     assert "Kind" in parked[0]
     assert "Quick" not in parked[0] and "Slow" not in parked[0]
+
+
+def test_scenarios_differing_only_on_a_later_carousel_row_get_their_own_panels():
+    """The page body holds the first row's cells alone, so the rows parked behind
+    it have to count when panels are deduplicated."""
+
+    def bundle(*later_cells: str) -> str:
+        variants = [
+            [
+                a_matrix(
+                    **{
+                        **LABELLED,
+                        "cell_labels": {"speed": {"1": "Slow"}, "care": {"1": cell}},
+                    }
+                )
+            ]
+            for cell in later_cells
+        ]
+        return render_bundle(
+            variants[0], {"questions": {"visit": CAROUSEL}}, variants=variants
+        )
+
+    html = bundle("Like the bakery", "Like the florist")
+    assert html.count('<template class="preview-matrix-carousel-options"') == 2
+    assert html.count("Like the bakery") == html.count("Like the florist") == 1
+    # Nothing differs, so there is still one panel serving both.
+    same = bundle("Like the bakery", "Like the bakery")
+    assert same.count('<template class="preview-matrix-carousel-options"') == 1
 
 
 def test_an_option_label_wins_over_a_column_label_in_a_full_width_row():
