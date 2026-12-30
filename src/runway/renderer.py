@@ -33,6 +33,7 @@ from .question_types import (
     background,
     checkbox,
     declined,
+    formats,
     get_renderer,
     matrix,
     ungrouped,
@@ -131,7 +132,9 @@ def render_question(question: dict, humanize_schema: dict | None = None) -> str:
     # stand-in says the layout is not transcribed, which is true, where drawing
     # the transcribed one would show a page this respondent is not served.
     if declined(question, humanize_schema):
-        return unsupported.render(question, humanize_schema)
+        return unsupported.render(
+            question, humanize_schema, undrawn_format=formats.format_type(humanize_schema)
+        )
     renderer = get_renderer(question.get("question_type", ""))
     return renderer(question, humanize_schema)
 

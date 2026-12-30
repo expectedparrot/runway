@@ -27,7 +27,7 @@
 {#- -#}
 {{ icon }}
 {#- -#}
-<p class="text-base text-gray-700">No preview is available for <code>{{ question_type }}</code> questions yet.</p>
+<p class="text-base text-gray-700">No preview is available for <code>{{ question_type }}</code> questions{% if undrawn_format %} in the <code>{{ undrawn_format }}</code> format{% endif %} yet.</p>
 {#- -#}
 </div>
 {%- else %}

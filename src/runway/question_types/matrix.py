@@ -35,6 +35,7 @@ from .. import icons
 from ..blocks import prepared, prepared_option
 from ..markdown import render_option_text, render_question_text
 from ..templating import render as render_template
+from . import formats
 from .values import as_text, option_labels
 
 TEMPLATE = "questions/matrix.html"
@@ -44,6 +45,15 @@ CAROUSEL_OPTIONS_TEMPLATE = "questions/_matrix_carousel_options.html"
 # What the reference draws its two nav arrows at. Lucide's own default is 2, so
 # this is passed rather than assumed -- see ``icons.render``.
 _ARROW_STROKE_WIDTH = 1.5
+
+
+# ``drag_and_drop`` and ``bipolar`` are the reference's others, not transcribed.
+DRAWN_FORMATS = ("table", "carousel")
+
+
+def declines(question: dict, humanize_schema: dict | None = None) -> str | None:
+    """Why this question gets no control, or None if it gets one."""
+    return formats.declines(humanize_schema, DRAWN_FORMATS)
 
 
 def is_carousel(humanize_schema: dict | None = None) -> bool:

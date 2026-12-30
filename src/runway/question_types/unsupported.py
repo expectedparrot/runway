@@ -82,11 +82,18 @@ HUMANIZED_TYPES = frozenset(
 HIDDEN_TEXT_TYPES = frozenset({"interview"})
 
 
-def render(question: dict, humanize_schema: dict | None = None) -> str:
+def render(
+    question: dict,
+    humanize_schema: dict | None = None,
+    undrawn_format: str | None = None,
+) -> str:
     """Render the stand-in for a question type with no control here.
 
     The question text is included so the page still shows what is being asked
     and pages remain distinguishable; only the input control is absent.
+
+    ``undrawn_format`` names the format of a question whose type is drawn here but
+    whose layout is not, so the note doesn't say the whole type has no preview.
     """
     question_type = question.get("question_type") or "unknown"
     humanized = question_type in HUMANIZED_TYPES
@@ -94,6 +101,7 @@ def render(question: dict, humanize_schema: dict | None = None) -> str:
     return render_template(
         TEMPLATE,
         question_type=question_type,
+        undrawn_format=undrawn_format,
         # Markdown, exactly as a drawn question's text is: an author checking
         # the wording of a type this package has yet to draw should see it
         # rendered the way the survey will render it, not with the markers

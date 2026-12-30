@@ -26,6 +26,7 @@ from markupsafe import Markup
 from ..blocks import prepared, prepared_option
 from ..markdown import render_option_text, render_question_text
 from ..templating import render as render_template
+from . import formats
 from .values import as_text, option_labels
 
 TEMPLATE = "questions/choice.html"
@@ -34,6 +35,15 @@ TEMPLATE = "questions/choice.html"
 # class lookup. A question arriving with anything else is rendered as a plain
 # multiple choice -- see render().
 TYPES = ("multiple_choice", "likert_five", "yes_no", "linear_scale")
+
+
+# A linear scale can also ask for ``stars``, which is not transcribed.
+DRAWN_FORMATS = ("radio", "dropdown")
+
+
+def declines(question: dict, humanize_schema: dict | None = None) -> str | None:
+    """Why this question gets no control, or None if it gets one."""
+    return formats.declines(humanize_schema, DRAWN_FORMATS)
 
 
 def _blocks_at(blocks: object, index: int) -> list[dict]:

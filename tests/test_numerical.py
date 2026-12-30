@@ -1,10 +1,10 @@
 """Parity tests for the numerical renderer.
 
-The type has two formats and this package draws one. ``input`` is a single number
-field, and it is what the reference renders when the humanize schema says nothing
-about format -- so it is what nearly every numerical question previews as.
-``slider`` is not transcribed, and the tests below are mostly about that boundary
-being a stated decline rather than a quiet substitution.
+This package draws one of the type's formats. ``input`` is a single number field,
+and it is what the reference renders when the humanize schema says nothing about
+format -- so it is what nearly every numerical question previews as. The others
+are not transcribed, and the tests below are mostly about that boundary being a
+stated decline rather than a quiet substitution.
 
 The markup to match is recorded from the reference component, not written here.
 See ``test_choice.py`` and SPEC.md under "The goldens".
