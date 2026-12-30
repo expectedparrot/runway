@@ -15,6 +15,11 @@ and the full-width option rows fold it into the option text as
 ``1 - Strongly disagree``, where there is room. Both spellings are the
 reference's own, so both are built here rather than in the template.
 
+``item_labels`` and ``column_labels`` are different: text shown *in place of* a
+row or column, whose own text is then only the key an answer is stored under. A
+labelled row or column shows its label and nothing else, media included, and as
+plain text rather than markdown. ``cell_labels`` adds a line to a single cell.
+
 A humanize schema can ask for a **carousel** instead of the default pair --
 ``format: {"type": "carousel"}`` -- which is a third layout: one row at a time,
 its options beneath it. :func:`is_carousel` is what recognises it, and the
@@ -36,7 +41,7 @@ from ..blocks import prepared, prepared_option
 from ..markdown import render_option_text, render_question_text
 from ..templating import render as render_template
 from . import formats
-from .values import as_text, option_labels
+from .values import as_text, labels_of, option_labels
 
 TEMPLATE = "questions/matrix.html"
 CAROUSEL_TEMPLATE = "questions/matrix_carousel.html"
@@ -96,34 +101,57 @@ def _blocks_at(blocks: object, index: int) -> list[dict]:
     return prepared_option(blocks[index])
 
 
+def _shown(text: str, labels: dict[str, str], blocks: list[dict]) -> dict[str, object]:
+    """What a row or column shows: its label if it has one, else its own text.
+
+    Looked up by presence, so an empty label shows as empty. ``label_html`` is
+    left as a plain string for a label, which the template then escapes.
+    """
+    if text in labels:
+        return {"label_html": labels[text], "blocks": [], "plain": True}
+    return {
+        "label_html": Markup(render_option_text(text)),
+        "blocks": blocks,
+        "plain": False,
+    }
+
+
 def _items(question: dict) -> list[dict[str, object]]:
-    """The rows: a label each, and nothing else.
+    """The rows: a label each, and the text of any labelled cells.
 
     A row's identity in the markup is its index, not its text. The reference
     builds every id and radio-group name that way on purpose -- a row piped from
     a file reads ``<see file dog>``, and an id may not contain whitespace.
     """
     item_blocks = question.get("question_items_blocks")
-    return [
-        {
-            "label_html": Markup(render_option_text(as_text(item))),
-            "blocks": _blocks_at(item_blocks, index),
-        }
-        for index, item in enumerate(_axis(question, "question_items"))
-    ]
+    labels = labels_of(question.get("item_labels"))
+    cells = question.get("cell_labels") or {}
+    options = [as_text(option) for option in _axis(question, "question_options")]
+    rows = []
+    for index, item in enumerate(_axis(question, "question_items")):
+        text = as_text(item)
+        in_row = labels_of(cells.get(text))
+        rows.append(
+            {
+                **_shown(text, labels, _blocks_at(item_blocks, index)),
+                "cells": [in_row.get(option, "") for option in options],
+            }
+        )
+    return rows
 
 
 def _options(question: dict) -> list[dict[str, object]]:
     """The columns, in the three forms the two views need.
 
     ``header_label`` is the author's word on its own, which only the table uses;
-    ``row_label_html`` has the same word already folded in, for the two layouts
+    ``row`` has the same word already folded in, for the two layouts
     that draw an option as a full-width row -- the stacked list and the
     carousel, which are the same component over there. An unlabelled column
     shows its own text in every view, which is the usual case: the ends of a
     scale are typically the only points named.
     """
     labels = option_labels(question)
+    column_labels = labels_of(question.get("column_labels"))
     option_blocks = question.get("question_options_blocks")
     columns = []
     for index, option in enumerate(_axis(question, "question_options")):
@@ -141,12 +169,14 @@ def _options(question: dict) -> list[dict[str, object]]:
             {
                 "value": text,
                 "header_label": label,
-                "label_html": Markup(render_option_text(text)),
-                "row_label_html": Markup(render_option_text(stacked)),
+                "header": _shown(text, column_labels, blocks),
+                # Looked up by the folded text, as the reference does -- so in a
+                # full-width row, a column with both kinds of label shows
+                # ``1 - Strongly disagree`` and not its column label.
+                "row": _shown(stacked, column_labels, blocks),
                 # Escaped as text by the template, which is what the reference
                 # does with it -- it is a string beside the label, not markup.
                 "row_label_suffix": f" - {label}" if label and blocks else "",
-                "blocks": blocks,
             }
         )
     return columns
@@ -164,6 +194,7 @@ def render_carousel_options(question: dict, row: int) -> str:
         CAROUSEL_OPTIONS_TEMPLATE,
         question_name=question.get("question_name", ""),
         row=row,
+        cells=_items(question)[row]["cells"],
         options=_options(question),
     )
 

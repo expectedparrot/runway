@@ -38,7 +38,11 @@ def option_labels(question: dict) -> dict[str, str]:
     at all cannot be served to a respondent. Previewing it as a bare scale says
     more about the question than failing to draw it would.
     """
-    labels = question.get("option_labels") or {}
-    if not isinstance(labels, dict):
+    return labels_of(question.get("option_labels"))
+
+
+def labels_of(table: object) -> dict[str, str]:
+    """Any table of labels, keyed by text for the reason above."""
+    if not isinstance(table, dict):
         return {}
-    return {as_text(key): str(value) for key, value in labels.items()}
+    return {as_text(key): str(value) for key, value in table.items()}

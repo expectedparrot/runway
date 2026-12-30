@@ -1917,5 +1917,111 @@
       ]
     },
     "humanize_schema": null
+  },
+  "matrix_text_labels": {
+    "kind": "question",
+    "component": "MatrixQuestion",
+    "question": {
+      "question_name": "service",
+      "question_type": "matrix",
+      "question_text": "Rate each.",
+      "question_items": [
+        "speed",
+        "care"
+      ],
+      "question_options": [
+        "1",
+        "2"
+      ],
+      "item_labels": {
+        "speed": "How **fast**?",
+        "care": "How careful?"
+      },
+      "column_labels": {
+        "1": "Poor",
+        "2": "Good"
+      },
+      "cell_labels": {
+        "speed": {
+          "1": "Slow",
+          "2": "Fast"
+        },
+        "care": {
+          "1": "",
+          "2": "Careful"
+        }
+      }
+    },
+    "value": {},
+    "humanize_schema": null
+  },
+  "matrix_carousel_text_labels": {
+    "kind": "question",
+    "component": "MatrixQuestion",
+    "question": {
+      "question_name": "service",
+      "question_type": "matrix",
+      "question_text": "Rate each.",
+      "question_items": [
+        "speed",
+        "care"
+      ],
+      "question_options": [
+        "1",
+        "2"
+      ],
+      "item_labels": {
+        "speed": "How **fast**?",
+        "care": "How careful?"
+      },
+      "column_labels": {
+        "1": "Poor",
+        "2": "Good"
+      },
+      "cell_labels": {
+        "speed": {
+          "1": "Slow",
+          "2": "Fast"
+        },
+        "care": {
+          "1": "",
+          "2": "Careful"
+        }
+      }
+    },
+    "value": {},
+    "humanize_schema": {
+      "format": {
+        "type": "carousel"
+      }
+    }
+  },
+  "checkbox_matrix_text_labels": {
+    "kind": "controlled_question",
+    "component": "ControlledCheckboxMatrixQuestion",
+    "question": {
+      "question_name": "service",
+      "question_type": "checkbox_matrix",
+      "question_text": "Rate each.",
+      "question_items": [
+        "speed",
+        "care"
+      ],
+      "question_options": [
+        "1",
+        "2"
+      ],
+      "item_labels": {
+        "speed": "How **fast**?",
+        "care": "How careful?"
+      },
+      "column_labels": {
+        "1": "Poor",
+        "2": "Good"
+      },
+      "min_selections": 0,
+      "max_selections": 2
+    },
+    "humanize_schema": null
   }
 }

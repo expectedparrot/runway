@@ -37,7 +37,7 @@
 {%- set row = loop.index0 %}
 <div class="edsl-matrix-stack-row edsl-checkbox-matrix-stack-row mt-7 border-t border-gray-200 pt-7 first:mt-0 first:border-t-0 first:pt-0 dark:border-gray-700">
 {#- -#}
-<div id="{{ question_name }}_stack_{{ row }}_label" class="edsl-matrix-stack-item edsl-checkbox-matrix-stack-item mb-3 text-base text-gray-900 dark:text-white">{% with label_html = item.label_html, blocks = item.blocks %}{% include "questions/_option_label.html" %}{% endwith %}</div>
+<div id="{{ question_name }}_stack_{{ row }}_label" class="edsl-matrix-stack-item edsl-checkbox-matrix-stack-item mb-3 text-base text-gray-900 dark:text-white">{% with label_html = item.label_html, blocks = item.blocks, plain = item.plain %}{% include "questions/_option_label.html" %}{% endwith %}</div>
 {#- -#}
 <div role="group" aria-labelledby="{{ question_name }}_stack_{{ row }}_label" class="edsl-options space-y-1.5">
 {#- -#}
@@ -46,7 +46,7 @@
 {#- -#}
 {% with control_class = "h-4 w-4", input_id = question_name ~ "_stack_" ~ row ~ "_" ~ loop.index0, input_name = question_name ~ "_stack_" ~ row, input_value = option.value %}{% include "questions/_checkbox_input.html" %}{% endwith %}
 {#- -#}
-<span class="edsl-option-label ml-2 min-w-0 py-1">{% with label_html = option.row_label_html, blocks = option.blocks, compact = true %}{% include "questions/_option_label.html" %}{% endwith %}{{ option.row_label_suffix }}</span>
+<span class="edsl-option-label ml-2 min-w-0 py-1">{% with label_html = option.row.label_html, blocks = option.row.blocks, plain = option.row.plain, compact = true %}{% include "questions/_option_label.html" %}{% endwith %}{{ option.row_label_suffix }}</span>
 {#- -#}
 </label>
 {%- endfor %}
@@ -95,7 +95,7 @@
 <span class="break-words text-center">{{ option.header_label }}</span>
 {#- -#}
 {%- endif %}
-<span>{% with label_html = option.label_html, blocks = option.blocks, compact = true %}{% include "questions/_option_label.html" %}{% endwith %}</span>
+<span>{% with label_html = option.header.label_html, blocks = option.header.blocks, plain = option.header.plain, compact = true %}{% include "questions/_option_label.html" %}{% endwith %}</span>
 {#- -#}
 </div>
 {#- -#}
@@ -111,7 +111,7 @@
 {%- set row = loop.index0 %}
 <tr class="edsl-matrix-row edsl-checkbox-matrix-row group transition-colors">
 {#- -#}
-<td class="edsl-matrix-label-cell edsl-checkbox-matrix-label-cell sticky left-0 z-10 px-4 py-3 text-sm text-gray-900 dark:text-white align-middle bg-white dark:bg-gray-900 group-hover:bg-gray-50 dark:group-hover:bg-gray-800/30 border-b border-r border-gray-200 dark:border-gray-700">{% with label_html = item.label_html, blocks = item.blocks %}{% include "questions/_option_label.html" %}{% endwith %}</td>
+<td class="edsl-matrix-label-cell edsl-checkbox-matrix-label-cell sticky left-0 z-10 px-4 py-3 text-sm text-gray-900 dark:text-white align-middle bg-white dark:bg-gray-900 group-hover:bg-gray-50 dark:group-hover:bg-gray-800/30 border-b border-r border-gray-200 dark:border-gray-700">{% with label_html = item.label_html, blocks = item.blocks, plain = item.plain %}{% include "questions/_option_label.html" %}{% endwith %}</td>
 {#- -#}
 {%- for option in options %}
 <td class="edsl-matrix-cell edsl-checkbox-matrix-cell px-2 py-3 text-center align-middle border-b border-gray-200 dark:border-gray-700 group-hover:bg-gray-50 dark:group-hover:bg-gray-800/30">

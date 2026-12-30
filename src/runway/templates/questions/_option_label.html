@@ -24,7 +24,8 @@
    separators suppress whitespace JSX discards.
 
    Callers pass `label_html` (pre-rendered option markdown), `blocks` (or none)
-   and `compact`. #}
+   and `compact`. A matrix row or column shown by its label passes `plain`: the
+   label is a string, escaped here, and keeps its line breaks. #}
 {% set compact = compact | default(false) %}
 {% set has_media = blocks and blocks | selectattr('type', 'equalto', 'file') | first %}
 {#- -#}
@@ -44,7 +45,7 @@
 {% endif %}
 {% endfor %}
 {% else %}
-<span class="edsl-option-text">{{ label_html }}</span>
+<span class="edsl-option-text{% if plain | default(false) %} whitespace-pre-line{% endif %}">{{ label_html }}</span>
 {#- -#}
 {% endif %}
 </span>

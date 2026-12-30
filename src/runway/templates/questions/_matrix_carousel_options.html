@@ -9,11 +9,11 @@
 
    The option rows are `MatrixOption` in the reference, the same component the
    stacked list uses, so an author's word for an option is already folded into
-   `row_label_html` -- see `matrix.py`. What differs from the stacked list is
+   `option.row` -- see `matrix.py`. What differs from the stacked list is
    only the id scheme: the carousel shares the table's, unscoped, because it is
    never on the page beside the view it would collide with.
 
-   `row` is the row's index, and `question_name`/`options` are as
+   `row` is the row's index, `cells` is the text of its labelled cells, and `question_name`/`options` are as
    `matrix_carousel.html` has them. #}
 <div role="radiogroup" aria-labelledby="{{ question_name }}_item_{{ row }}" class="edsl-options space-y-1.5">
 {#- -#}
@@ -22,7 +22,7 @@
 {#- -#}
 {% with control_class = "h-4 w-4", input_id = question_name ~ "_" ~ row ~ "_" ~ loop.index0, input_name = question_name ~ "_" ~ row, input_value = option.value %}{% include "questions/_radio_input.html" %}{% endwith %}
 {#- -#}
-<span class="edsl-option-label ml-2 min-w-0 py-1">{% with label_html = option.row_label_html, blocks = option.blocks, compact = true %}{% include "questions/_option_label.html" %}{% endwith %}{{ option.row_label_suffix }}</span>
+<span class="edsl-option-label ml-2 min-w-0 py-1">{% with label_html = option.row.label_html, blocks = option.row.blocks, plain = option.row.plain, compact = true %}{% include "questions/_option_label.html" %}{% endwith %}{{ option.row_label_suffix }}{% if cells[loop.index0] %}<span class="edsl-matrix-cell-label block whitespace-pre-line text-sm text-gray-600 dark:text-gray-400">{{ cells[loop.index0] }}</span>{% endif %}</span>
 {#- -#}
 </label>
 {%- endfor %}

@@ -113,6 +113,44 @@
       "edsl_class_name": "QuestionBase"
     },
     {
+      "question_name": "service",
+      "question_text": "How was the service?",
+      "question_items": [
+        "speed",
+        "care"
+      ],
+      "question_options": [
+        "1",
+        "2",
+        "3"
+      ],
+      "option_labels": {},
+      "item_labels": {
+        "speed": "How fast was it?",
+        "care": "How careful was it?"
+      },
+      "column_labels": {
+        "1": "Poor",
+        "2": "Fair",
+        "3": "Good"
+      },
+      "cell_labels": {
+        "speed": {
+          "1": "Over an hour",
+          "2": "",
+          "3": "Under 20 minutes"
+        },
+        "care": {
+          "1": "",
+          "2": "",
+          "3": ""
+        }
+      },
+      "question_type": "matrix",
+      "edsl_version": "1.0.8.dev1",
+      "edsl_class_name": "QuestionBase"
+    },
+    {
       "question_name": "recommend",
       "question_text": "Would you recommend us to a friend?",
       "question_options": [
@@ -131,6 +169,7 @@
       "one_at_a_time",
       "spirits",
       "likelihood_10pt",
+      "service",
       "recommend"
     ],
     "survey_question_texts": [
@@ -139,6 +178,7 @@
       "How often do you order each of these?",
       "How would you rate each of these?",
       "On a scale from 1 to 10, where 1 is 'not at all likely' and 10 is 'extremely likely', how likely are you to do each of the following in the next year? Choose 'I don't know / prefer not to answer' if you would rather not say.",
+      "How was the service?",
       "Would you recommend us to a friend?"
     ],
     "data": {}
@@ -150,7 +190,8 @@
       "one_at_a_time": 2,
       "spirits": 3,
       "likelihood_10pt": 4,
-      "recommend": 5
+      "service": 5,
+      "recommend": 6
     },
     "rules": [
       {
@@ -200,9 +241,17 @@
         "priority": -1,
         "before_rule": false,
         "question_name_to_index": {}
+      },
+      {
+        "current_q": 6,
+        "expression": "True",
+        "next_q": 7,
+        "priority": -1,
+        "before_rule": false,
+        "question_name_to_index": {}
       }
     ],
-    "num_questions": 6
+    "num_questions": 7
   },
   "question_groups": {},
   "edsl_version": "1.0.8.dev1",
