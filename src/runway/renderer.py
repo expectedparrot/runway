@@ -21,6 +21,7 @@ Three entry points:
 from __future__ import annotations
 
 import math
+import re
 from pathlib import Path
 
 from markupsafe import Markup
@@ -617,6 +618,31 @@ def render_page_of(
     )
 
 
+# Every attribute that names an element or points at one. Text can't match: a
+# quote in it is escaped.
+_REFERENCES = re.compile(
+    r'(?<=\s)(id|for|name|aria-labelledby|aria-describedby|aria-controls)="([^"]+)"'
+)
+
+
+def _scoped(html: str, prefix: str) -> str:
+    """``html`` with ``prefix`` on its ids, on what points at them, and on its
+    radio groups.
+
+    A question drawn once per scenario is several panels in one document. With
+    the same ids in each, a click on a label reaches the first panel's control
+    even while that panel is hidden.
+    """
+    if not prefix:
+        return html
+
+    def rewrite(match: re.Match[str]) -> str:
+        names = " ".join(prefix + name for name in match[2].split(" "))
+        return f'{match[1]}="{names}"'
+
+    return _REFERENCES.sub(rewrite, html)
+
+
 def render_bundle(
     questions: list[dict],
     humanize_schema: dict | None = None,
@@ -753,14 +779,23 @@ def render_bundle(
             )
             grouped.setdefault(key, []).append(scenario_ids[slot])
             formed_by.setdefault(key, [question for question, _ in bound_items])
-        for key, serves in grouped.items():
+        for copy, (key, serves) in enumerate(grouped.items()):
             body, exclusive, _ = key
+            # The first copy keeps the recorded ids, so a page drawn once is
+            # exactly what it would be without scenarios.
+            prefix = f"copy{copy + 1}-" if copy else ""
+            body = _scoped(body, prefix)
             serving = " ".join(str(one) for one in serves) if bound else None
             # Nothing to park for a page drawing a warning in place of its
             # control: the carousel it would have had is not on the page.
             for question in [] if page.unserved else formed_by[key]:
                 entry = carousel_entry(question, per_question, serving)
                 if entry is not None:
+                    # The page script finds these by the name in the row's id.
+                    entry["question_name"] = prefix + entry["question_name"]
+                    entry["groups"] = [
+                        Markup(_scoped(group, prefix)) for group in entry["groups"]
+                    ]
                     carousels.append(entry)
             panels.append(
                 render_template(
