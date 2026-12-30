@@ -158,6 +158,9 @@ and position are still checkable.
   that type answers with an image and nothing else.
 - A matrix carousel (`format: {type: carousel}`) is drawn, but you cannot swipe
   it — use the arrows, and try it on a phone before sending the survey out.
+- Some formats show a note instead of a control: `stars` on a linear scale;
+  `slider`, `thermometer` and `gauge` on a numerical; `drag_and_drop` and
+  `bipolar` on a matrix. `check` lists them.
 - Position is inferred from authored order, so skip logic will differ.
 - Controls tick but mostly don't behave. Checkbox Select-all and exclusive
   options do work; validation, limits and Next do not.
@@ -361,8 +364,9 @@ Four results are worth expecting: `checkbox` draws a **Select all** row nothing
 in the question asked for unless the schema removes it, `checkbox_with_other`
 never draws one, a `matrix` configured as a carousel draws neither the grid nor
 the stacked list — the carousel replaces the pair rather than joining them — and
-a `numerical` configured as a slider gets the note rather than a control, since
-only its number-field form is transcribed.
+a question in a format not transcribed yet gets the note rather than a control:
+`stars` on a `linear_scale`; `slider`, `thermometer` or `gauge` on a `numerical`;
+`drag_and_drop` or `bipolar` on a `matrix`.
 [SPEC.md](SPEC.md#what-a-preview-reproduces) has why.
 
 A type **outside** this table — `extract`, for instance — cannot be shown to a

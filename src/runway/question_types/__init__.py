@@ -68,11 +68,12 @@ RENDERERS: dict[str, Renderer] = {
 # gap rather than a preview quietly showing a layout nobody is served -- and so
 # that one answer serves both the renderer and `check`.
 #
-# `numerical` is the entry: it draws the number field its type renders by
-# default, and declines the slider a humanize schema can ask for instead, which
-# is not transcribed. `matrix` was the previous one, for the carousel format it
-# now draws.
+# Each of these reads a `format` from the humanize schema and draws only some of
+# them -- see `formats.py`. A format this package has never heard of is declined
+# too, so one the survey app adds later previews as a note.
 DECLINES: dict[str, Callable[[dict, dict | None], str | None]] = {
+    **dict.fromkeys(choice.TYPES, choice.declines),
+    "matrix": matrix.declines,
     "numerical": numerical.declines,
 }
 

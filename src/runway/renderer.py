@@ -21,6 +21,7 @@ Three entry points:
 from __future__ import annotations
 
 import math
+import re
 from pathlib import Path
 
 from markupsafe import Markup
@@ -33,6 +34,7 @@ from .question_types import (
     background,
     checkbox,
     declined,
+    formats,
     get_renderer,
     matrix,
     ungrouped,
@@ -131,7 +133,9 @@ def render_question(question: dict, humanize_schema: dict | None = None) -> str:
     # stand-in says the layout is not transcribed, which is true, where drawing
     # the transcribed one would show a page this respondent is not served.
     if declined(question, humanize_schema):
-        return unsupported.render(question, humanize_schema)
+        return unsupported.render(
+            question, humanize_schema, undrawn_format=formats.format_type(humanize_schema)
+        )
     renderer = get_renderer(question.get("question_type", ""))
     return renderer(question, humanize_schema)
 
@@ -614,6 +618,31 @@ def render_page_of(
     )
 
 
+# Every attribute that names an element or points at one. Text can't match: a
+# quote in it is escaped.
+_REFERENCES = re.compile(
+    r'(?<=\s)(id|for|name|aria-labelledby|aria-describedby|aria-controls)="([^"]+)"'
+)
+
+
+def _scoped(html: str, prefix: str) -> str:
+    """``html`` with ``prefix`` on its ids, on what points at them, and on its
+    radio groups.
+
+    A question drawn once per scenario is several panels in one document. With
+    the same ids in each, a click on a label reaches the first panel's control
+    even while that panel is hidden.
+    """
+    if not prefix:
+        return html
+
+    def rewrite(match: re.Match[str]) -> str:
+        names = " ".join(prefix + name for name in match[2].split(" "))
+        return f'{match[1]}="{names}"'
+
+    return _REFERENCES.sub(rewrite, html)
+
+
 def render_bundle(
     questions: list[dict],
     humanize_schema: dict | None = None,
@@ -718,11 +747,13 @@ def render_bundle(
             item_names,
         )
         # Grouped on everything the panel would carry, so two scenarios share a
-        # panel only when there is genuinely nothing to tell them apart by.
-        grouped: dict[tuple[str, str | None], list[int]] = {}
+        # panel only when there is genuinely nothing to tell them apart by. That
+        # includes a carousel's parked rows, which are not in the body: a cell
+        # label can differ between scenarios on a row the page doesn't open with.
+        grouped: dict[tuple[str, str | None, tuple[str, ...]], list[int]] = {}
         # The rendering each group was formed from, so the carousel rows parked
         # for a panel come from the same binding as the row on it.
-        formed_by: dict[tuple[str, str | None], list[dict]] = {}
+        formed_by: dict[tuple[str, str | None, tuple[str, ...]], list[dict]] = {}
         for slot, variant in enumerate(variants):
             bound_items = [
                 (variant[position], schema)
@@ -737,16 +768,34 @@ def render_bundle(
                     group_name=page.group,
                 ),
                 None if page.unserved else page_exclusive(bound_items),
+                ()
+                if page.unserved
+                else tuple(
+                    group
+                    for question, _ in bound_items
+                    if (entry := carousel_entry(question, per_question)) is not None
+                    for group in entry["groups"]
+                ),
             )
             grouped.setdefault(key, []).append(scenario_ids[slot])
             formed_by.setdefault(key, [question for question, _ in bound_items])
-        for (body, exclusive), serves in grouped.items():
+        for copy, (key, serves) in enumerate(grouped.items()):
+            body, exclusive, _ = key
+            # The first copy keeps the recorded ids, so a page drawn once is
+            # exactly what it would be without scenarios.
+            prefix = f"copy{copy + 1}-" if copy else ""
+            body = _scoped(body, prefix)
             serving = " ".join(str(one) for one in serves) if bound else None
             # Nothing to park for a page drawing a warning in place of its
             # control: the carousel it would have had is not on the page.
-            for question in [] if page.unserved else formed_by[(body, exclusive)]:
+            for question in [] if page.unserved else formed_by[key]:
                 entry = carousel_entry(question, per_question, serving)
                 if entry is not None:
+                    # The page script finds these by the name in the row's id.
+                    entry["question_name"] = prefix + entry["question_name"]
+                    entry["groups"] = [
+                        Markup(_scoped(group, prefix)) for group in entry["groups"]
+                    ]
                     carousels.append(entry)
             panels.append(
                 render_template(

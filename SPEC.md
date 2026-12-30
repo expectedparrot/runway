@@ -926,6 +926,7 @@ runway/
     ├── question_types/           context preparation only; markup lives in templates/
     │   ├── __init__.py           RENDERERS registry, and what each declines
     │   ├── choice.py             multiple_choice, likert_five, yes_no, linear_scale
+    │   ├── formats.py            which formats a type draws, and declining the rest
     │   ├── matrix.py             matrix — the grid, the stacked list, the carousel
     │   ├── checkbox.py           checkbox — and whether Select all is drawn
     │   ├── checkbox_with_other.py  checkbox_with_other — options plus typed answers

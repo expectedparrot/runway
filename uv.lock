@@ -435,7 +435,7 @@ wheels = [
 [[package]]
 name = "edsl"
 version = "1.0.8.dev1"
-source = { git = "https://github.com/expectedparrot/edsl.git?rev=main#12b9fc7af950af12d4c037933d8c64e28c7aa6fc" }
+source = { git = "https://github.com/expectedparrot/edsl.git?rev=main#42920973cf3af14ec87123a9a24b2ae05949720a" }
 dependencies = [
     { name = "aiohttp" },
     { name = "click" },

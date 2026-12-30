@@ -99,9 +99,10 @@ from it with `--scenario-index`.
 What a preview cannot show: agent traits and prior answers (`{{ agent.x }}` and
 `{{ q.answer }}` render as written, and a question applying a *filter* to one of
 those does not pipe at all), option randomization, media resolved server-side
-from a file (an option referencing one previews as its reference text), a
-numerical question configured as a slider (it previews as a note naming the
-reason), a survey's logo unless `render --fetch-assets` fetches it from Coop (a
+from a file (an option referencing one previews as its reference text), some
+formats a humanize schema can ask for (a linear scale's stars; a numerical
+slider, thermometer or gauge; a drag-and-drop or bipolar matrix -- each previews
+as a note naming the format), a survey's logo unless `render --fetch-assets` fetches it from Coop (a
 placeholder stands in), and position under skip logic, which is inferred from
 authored order. Controls tick but
 mostly do not behave: checkbox Select all and exclusive options work; validation,

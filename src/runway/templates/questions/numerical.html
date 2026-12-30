@@ -2,9 +2,9 @@
    input format -- a single number field, which is what the type renders when its
    humanize schema says nothing.
 
-   The other format the schema can ask for is a slider, and this file does not
-   draw one: it is not recorded, so a slider-configured question gets the
-   stand-in instead of a guess. See `numerical.py`.
+   The schema can also ask for a slider, a thermometer or a gauge, and this file
+   draws none of them: they are not recorded, so a question configured for one
+   gets the stand-in instead of a guess. See `numerical.py`.
 
    `value=""` is the reference's, and it is there because a number input is a
    controlled field over there while a textarea is not -- which is why the

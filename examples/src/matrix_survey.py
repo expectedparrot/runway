@@ -86,6 +86,19 @@ survey = Survey(
             question_options=[str(n) for n in range(1, 11)]
             + ["I don't know / prefer not to answer"],
         ),
+        # Labels: answers are stored as "speed" and "1", and respondents see text.
+        QuestionMatrix(
+            question_name="service",
+            question_text="How was the service?",
+            question_items=["speed", "care"],
+            question_options=["1", "2", "3"],
+            item_labels={"speed": "How fast was it?", "care": "How careful was it?"},
+            column_labels={"1": "Poor", "2": "Fair", "3": "Good"},
+            cell_labels={
+                "speed": {"1": "Over an hour", "2": "", "3": "Under 20 minutes"},
+                "care": {"1": "", "2": "", "3": ""},
+            },
+        ),
         QuestionYesNo(
             question_name="recommend",
             question_text="Would you recommend us to a friend?",

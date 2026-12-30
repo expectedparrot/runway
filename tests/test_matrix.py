@@ -23,7 +23,7 @@ from __future__ import annotations
 import re
 
 import goldens
-from runway import inspection, render_question
+from runway import inspection, render_bundle, render_question
 from runway import renderer as runway_renderer
 from runway.question_types import RENDERERS, matrix
 
@@ -174,6 +174,88 @@ def test_whole_numbers_written_as_floats_keep_javascripts_spelling():
     type. Spelling it ``1.0`` would put every value and label off by a suffix."""
     html = render_question(a_matrix(question_options=[1.0, 2.0]))
     assert 'value="1"' in html and 'value="1.0"' not in html
+
+
+# --------------------------------------------------------------------------
+# Row, column and cell labels
+# --------------------------------------------------------------------------
+
+LABELLED = {
+    "question_items": ["speed", "care"],
+    "question_options": [1, 2],
+    "item_labels": {"speed": "How **fast**?", "care": "How careful?"},
+    "column_labels": {"1": "Poor", "2": "Good"},
+    "cell_labels": {"speed": {"1": "Slow", "2": "Quick"}, "care": {"1": "", "2": "Kind"}},
+}
+
+
+def test_labels_replace_the_rows_and_columns_in_every_layout():
+    for schema in (None, CAROUSEL):
+        html = render_question(a_matrix(**LABELLED), schema)
+        assert "How **fast**?" in html, "a label is plain text, not markdown"
+        assert "How careful?" in html and "Poor" in html
+        assert ">speed<" not in html and ">care<" not in html
+
+
+def test_the_value_stays_the_column_and_not_its_label():
+    html = render_question(a_matrix(**LABELLED))
+    assert 'value="1"' in html and 'value="Poor"' not in html
+
+
+def test_an_empty_cell_label_draws_nothing():
+    html = render_question(a_matrix(**LABELLED))
+    # Three labelled cells, once in each of the two views.
+    assert html.count("edsl-matrix-cell-label") == 6
+
+
+def test_a_parked_carousel_row_carries_its_own_cells():
+    parked = matrix.carousel_option_groups(a_matrix(**LABELLED))
+    assert len(parked) == 1
+    assert "Kind" in parked[0]
+    assert "Quick" not in parked[0] and "Slow" not in parked[0]
+
+
+def test_scenarios_differing_only_on_a_later_carousel_row_get_their_own_panels():
+    """The page body holds the first row's cells alone, so the rows parked behind
+    it have to count when panels are deduplicated."""
+
+    def bundle(*later_cells: str) -> str:
+        variants = [
+            [
+                a_matrix(
+                    **{
+                        **LABELLED,
+                        "cell_labels": {"speed": {"1": "Slow"}, "care": {"1": cell}},
+                    }
+                )
+            ]
+            for cell in later_cells
+        ]
+        return render_bundle(
+            variants[0], {"questions": {"visit": CAROUSEL}}, variants=variants
+        )
+
+    html = bundle("Like the bakery", "Like the florist")
+    assert html.count('<template class="preview-matrix-carousel-options"') == 2
+    assert html.count("Like the bakery") == html.count("Like the florist") == 1
+    # Nothing differs, so there is still one panel serving both.
+    same = bundle("Like the bakery", "Like the bakery")
+    assert same.count('<template class="preview-matrix-carousel-options"') == 1
+
+
+def test_an_option_label_wins_over_a_column_label_in_a_full_width_row():
+    """The reference folds the option label in first, then looks for a column
+    label under the folded text and finds none. The heading shows both."""
+    html = render_question(a_matrix(**{**LABELLED, "option_labels": {"1": "Low"}}))
+    stack, table = html.split('<div class="edsl-matrix-table-view')
+    assert "1 - Low" in stack and "Poor" not in stack
+    assert "Low" in table and "Poor" in table
+
+
+def test_a_label_is_escaped():
+    labels = {"speed": "<b>Fast</b>", "care": "The staff's care"}
+    html = render_question(a_matrix(**{**LABELLED, "item_labels": labels}))
+    assert "&lt;b&gt;Fast&lt;/b&gt;" in html and "staff&#x27;s care" in html
 
 
 # --------------------------------------------------------------------------
