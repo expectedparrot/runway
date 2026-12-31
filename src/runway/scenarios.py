@@ -432,11 +432,14 @@ def unresolved(question: dict, scenario: dict, question_names: list[str]) -> lis
     ``check`` says them out loud.
     """
     known = set(scenario) | {"scenario", AGENT} | set(question_names)
-    return [
-        reference
-        for reference in references(question)
-        if root_of(reference) not in known
-    ]
+    missing = []
+    for reference in references(question):
+        root, _, field = reference.partition(".")
+        # The namespace itself exists, but an absent key inside it still
+        # renders undefined, just like its unqualified spelling.
+        if root not in known or (root == "scenario" and field and field not in scenario):
+            missing.append(reference)
+    return missing
 
 
 def _piped_fields(data: dict, scenario: dict) -> dict:
